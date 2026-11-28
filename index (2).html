@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afri-Cal</title>
+<style>
+:root{--bg:#f3f6f0;--card:#fff;--ink:#14231a;--mute:#5d6e63;--line:#dbe4d6;--acc:#1f7a45;--acc-ink:#fff;--hi:#f2b705;--warn:#c0392b;--soft:#e8efe3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--card:#17251c;--ink:#e8f1ea;--mute:#98ab9f;--line:#27382d;--acc:#47b872;--acc-ink:#07140c;--hi:#f2b705;--warn:#ff7a68;--soft:#1e3025;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a13;--card:#17251c;--ink:#e8f1ea;--mute:#98ab9f;--line:#27382d;--acc:#47b872;--acc-ink:#07140c;--hi:#f2b705;--warn:#ff7a68;--soft:#1e3025;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+h1{font:800 28px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;letter-spacing:-.5px;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.top small{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font-size:44px;line-height:1;letter-spacing:-1.5px}
+.big span{color:var(--mute)}
+.bar{display:flex;gap:3px;margin:12px 0 6px}
+.bar i{flex:1;height:12px;border-radius:3px;background:var(--soft)}
+.bar i.on{background:var(--acc)}.bar i.over{background:var(--warn)}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+button.p{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+button.q{width:36px;padding:0;font-size:18px}
+button.x{border:0;background:none;color:var(--mute);padding:4px 8px}
+input,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.slots{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.slots button{flex:1;white-space:nowrap}
+.slots button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.res{margin-top:8px;max-height:300px;overflow:auto}
+.res button{display:flex;width:100%;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border-radius:20px;background:var(--soft);border-color:transparent}
+.sug{border-left:5px solid var(--hi)}
+.sug+.sug{margin-top:-2px}
+.item{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.grp{display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px;font-weight:700}
+.qty{min-width:34px;text-align:center;font-weight:600}
+.wk{display:flex;gap:6px;align-items:flex-end;height:90px}
+.wk div{flex:1;text-align:center;font-size:12px;color:var(--mute)}
+.wk i{display:block;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.wk i.over{background:var(--warn)}
+details summary{cursor:pointer;font-weight:700}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.f2 .w{grid-column:1/-1}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+button:disabled{opacity:.55;cursor:default}
+#savebar{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tm{width:120px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><h1>Afri-Cal</h1><small id="date"></small></div>
+
+<section id="sum"></section>
+<div id="sugs"></div>
+
+<section>
+  <h2>Add food</h2>
+  <div class="slots" id="slots"></div>
+  <div id="quick" class="chips" style="margin-bottom:10px"></div>
+  <input id="q" type="search" placeholder="Search: ugali, chapati, chai, nyama choma…" autocomplete="off" aria-label="Search foods">
+  <div class="res" id="res"></div>
+</section>
+
+<section><h2>Today</h2><div id="log"></div><div id="savebar"></div></section>
+
+<section><h2>Last 7 days</h2><div class="wk" id="wk"></div></section>
+
+<section>
+  <h2>My meals</h2>
+  <div id="meals"></div>
+  <p class="note">Save any meal from today’s log, or accept a suggestion when Afri-Cal notices you eat the same thing again and again.</p></section><section id="rem"><h2>Daily reminders</h2><div id="remlist"></div><div class="row" style="margin-top:12px"><button class="p" id="ics">Download all 3 (.ics)</button></div><p class="note">Afri-Cal can’t send email by itself. These add 3 repeating daily events to your calendar, each linking back here. In Google Calendar, set the event notification type to Email to get them in your inbox. Change a time here before adding it.</p>
+</section>
+
+<section>
+  <details>
+    <summary>Add your own food</summary>
+    <div class="f2">
+      <div class="w"><input id="cn" placeholder="Food name (e.g. Mother-in-law’s pilau)" aria-label="Food name"></div>
+      <input id="cu" placeholder="Serving (e.g. 1 plate)" aria-label="Serving size">
+      <input id="ck" type="number" min="0" placeholder="Calories" aria-label="Calories per serving">
+      <button class="p w" id="cadd">Save food</button>
+    </div>
+  </details>
+  <details style="margin-top:12px">
+    <summary>Daily goal</summary>
+    <div class="row" style="margin-top:10px"><input id="goal" type="number" min="800" step="50" aria-label="Daily calorie goal"><button id="gset" class="p">Save</button></div>
+  </details>
+  <p class="note">Calorie values are rounded estimates for typical servings. Homemade dishes vary with oil, sugar and portion size, so add your own version above for better accuracy.</p>
+</section>
+</main>
+
+<script>
+const RAW=`ugali|Ugali|1 serving (250g)|280|sima maize
+chapati|Chapati|1 piece|220|chapo
+mandazi|Mandazi|1 piece|180|maandazi
+samosa|Samosa|1 piece|250|
+sukuma|Sukuma wiki|1 serving|90|kale greens
+cabbage|Cabbage (fried)|1 serving|80|kabichi
+spinach|Spinach (managu/terere)|1 serving|70|
+githeri|Githeri|1 plate|380|maize beans
+mukimo|Mukimo|1 plate|350|
+matoke|Matoke|1 plate|300|banana plantain
+pilau|Pilau|1 plate|450|rice spiced
+rice|Rice (boiled)|1 cup|200|wali
+beans|Beans stew (maharagwe)|1 cup|230|
+ndengu|Green grams (ndengu)|1 cup|210|dengu mung
+njahi|Black beans (njahi)|1 cup|240|
+nyamachoma|Nyama choma (goat/beef)|100g|250|roast meat
+beefstew|Beef stew|1 cup|300|
+chickenstew|Chicken stew|1 piece with sauce|280|kuku
+tilapia|Fried tilapia|1 fish|320|fish samaki
+omena|Omena|1 serving|180|dagaa fish
+mutura|Mutura|1 piece|250|sausage
+matumbo|Matumbo (tripe)|1 cup|200|
+kachumbari|Kachumbari|1 serving|40|salad
+chips|Chips (fries)|1 serving|400|french fries
+bhajia|Bhajia|1 serving|300|potato
+eggboiled|Egg (boiled)|1 egg|78|yai
+eggfried|Egg (fried)|1 egg|95|yai
+omelette|Omelette|1 two-egg|220|
+hamsand|Ham sandwich|1 sandwich|250|
+bread|Bread|1 slice|80|mkate
+butter|Butter / Blue Band|1 tsp|35|margarine
+tea|Tea with milk and sugar|1 cup|90|chai
+teanosugar|Tea with milk, no sugar|1 cup|45|chai
+blacktea|Black tea (no sugar)|1 cup|2|chai strong
+coffee|Coffee with milk and sugar|1 cup|90|
+uji|Uji (porridge)|1 cup|180|
+mursik|Mursik|1 cup|120|
+lala|Maziwa lala|1 cup|150|milk fermented
+milk|Milk|1 cup|120|maziwa
+sweetpotato|Sweet potato|1 medium|110|viazi
+arrowroot|Arrowroot (nduma)|100g|110|
+potato|Boiled potatoes|1 cup|150|viazi
+banana|Banana|1 medium|105|ndizi
+mango|Mango|1 medium|200|embe
+avocado|Avocado|1 half|160|parachichi
+orange|Orange|1 medium|60|chungwa
+groundnuts|Groundnuts (karanga)|1 handful|170|peanuts
+soda|Soda|1 bottle (300ml)|140|
+tusker|Tusker beer|1 bottle (500ml)|210|beer
+juice|Fruit juice|1 glass|110|
+smokie|Smokie and kachumbari|1 smokie|230|`;
+const BASE=RAW.split("\n").map(l=>{const p=l.split("|");return{id:p[0],name:p[1],unit:p[2],kcal:+p[3],alias:p[4]||""}});
+const SLOTS=["Breakfast","Lunch","Dinner","Snack"];
+let S={goal:2000,log:[],meals:[],custom:[],dismissed:[],saved:{},rem:[{label:"Breakfast",t:"08:00"},{label:"Lunch",t:"13:00"},{label:"Dinner",t:"20:00"}]};
+try{const r=localStorage.getItem("africal-v1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("africal-v1",JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const foods=()=>BASE.concat(S.custom);
+const F=id=>foods().find(f=>f.id===id);
+const day=d=>d||new Date().toLocaleDateString("en-CA");
+const TODAY=day();
+const h=new Date().getHours();
+let slot=h<11?"Breakfast":h<15?"Lunch":h<18?"Snack":"Dinner";
+const kc=e=>{const f=F(e.food);return f?Math.round(f.kcal*e.qty):0};
+const fmtQ=q=>q===.5?"½":String(q);
+const sig=items=>items.map(i=>i.food+"x"+i.qty).sort().join("|");
+const mname=items=>items.map(i=>(i.qty!==1?fmtQ(i.qty)+" × ":"")+(F(i.food)?F(i.food).name:"?")).join(" + ");
+
+function addItem(date,sl,food,qty){
+  const e=S.log.find(x=>x.date===date&&x.slot===sl&&x.food===food);
+  if(e)e.qty+=qty;else S.log.push({id:Date.now()+Math.random(),date,slot:sl,food,qty});
+}
+function suggestions(){
+  const groups={};
+  S.log.forEach(e=>{const k=e.date+"|"+e.slot;(groups[k]=groups[k]||{slot:e.slot,date:e.date,items:[]}).items.push({food:e.food,qty:e.qty})});
+  const seen={};
+  Object.values(groups).forEach(g=>{
+    const total=g.items.reduce((a,i)=>a+i.qty,0);
+    if(g.items.length<2&&total<2)return;
+    const s=sig(g.items);
+    (seen[s]=seen[s]||{items:g.items,dates:new Set(),slot:g.slot}).dates.add(g.date);
+  });
+  const saved=new Set(S.meals.map(m=>sig(m.items)));
+  return Object.entries(seen).filter(([s,v])=>v.dates.size>=3&&!saved.has(s)&&!S.dismissed.includes(s)).map(([s,v])=>({sig:s,items:v.items,n:v.dates.size,slot:v.slot})).slice(0,2);
+}
+function render(){
+  $("#date").textContent=new Date().toLocaleDateString("en-KE",{weekday:"long",day:"numeric",month:"long"});
+  const todays=S.log.filter(e=>e.date===TODAY);
+  const eaten=todays.reduce((a,e)=>a+kc(e),0);
+  const left=S.goal-eaten;
+  const segs=20,on=Math.min(segs,Math.round(eaten/S.goal*segs));
+  $("#sum").innerHTML=`<div class="big"><b>${eaten}</b><span>of ${S.goal} kcal</span></div>
+    <div class="bar" aria-hidden="true">${Array.from({length:segs},(_,i)=>`<i class="${i<on?(eaten>S.goal?"over":"on"):""}"></i>`).join("")}</div>
+    <div class="mute">${left>=0?left+" kcal left today":(-left)+" kcal over your goal"}</div>`;
+  $("#sugs").innerHTML=suggestions().map(s=>`<section class="sug"><b>You eat this a lot</b>
+    <div class="mute" style="margin:4px 0 10px">${esc(mname(s.items))} for ${s.slot.toLowerCase()}, logged on ${s.n} different days.</div>
+    <div class="row"><button class="p" data-a="accept" data-s="${esc(s.sig)}">Save as a meal</button><button data-a="dismiss" data-s="${esc(s.sig)}">Not now</button></div></section>`).join("");
+  $("#slots").innerHTML=SLOTS.map(s=>`<button class="${s===slot?"on":""}" data-a="slot" data-s="${s}">${s}</button>`).join("");
+  $("#quick").innerHTML=S.meals.length?S.meals.map(m=>`<button data-a="usemeal" data-id="${m.id}">+ ${esc(m.name)}</button>`).join(""):'<span class="mute">Your saved meals will appear here for one-tap logging.</span>';
+  let html="";
+  SLOTS.forEach(sl=>{
+    const es=todays.filter(e=>e.slot===sl);if(!es.length)return;
+    html+=`<div class="grp"><span>${sl} <span class="mute">${es.reduce((a,e)=>a+kc(e),0)} kcal</span></span><button class="x" data-a="savegrp" data-s="${sl}">Save as meal</button></div>`;
+    es.forEach(e=>{const f=F(e.food)||{name:"Unknown",unit:""};
+      html+=`<div class="item"><div class="sp">${esc(f.name)}<div class="mute">${kc(e)} kcal · ${esc(f.unit)}</div></div>
+      <button class="q" data-a="dec" data-id="${e.id}" aria-label="Less">−</button><span class="qty">${fmtQ(e.qty)}</span><button class="q" data-a="inc" data-id="${e.id}" aria-label="More">+</button>
+      <button class="x" data-a="del" data-id="${e.id}" aria-label="Remove">✕</button></div>`});
+  });
+  $("#log").innerHTML=html||'<p class="mute">Nothing logged yet. Search for a food above to start.</p>';
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const tot=days.map(d=>{const k=d.toLocaleDateString("en-CA");return{l:d.toLocaleDateString("en",{weekday:"short"}).slice(0,2),v:S.log.filter(e=>e.date===k).reduce((a,e)=>a+kc(e),0)}});
+  const mx=Math.max(S.goal,...tot.map(t=>t.v));
+  $("#wk").innerHTML=tot.map(t=>`<div title="${t.v} kcal"><i class="${t.v>S.goal?"over":""}" style="height:${Math.round(t.v/mx*70)}px"></i>${t.l}</div>`).join("");
+  $("#meals").innerHTML=S.meals.length?S.meals.map(m=>`<div class="item"><div class="sp">${esc(m.name)}<div class="mute">${m.items.reduce((a,i)=>a+kc(i),0)} kcal</div></div><button data-a="usemeal" data-id="${m.id}">Log</button><button class="x" data-a="delmeal" data-id="${m.id}" aria-label="Delete meal">✕</button></div>`).join(""):'<p class="mute">No saved meals yet.</p>';
+  const cur=sig(todays.map(e=>({food:e.food,qty:e.qty+"@"+e.slot})));
+  const sv=S.saved[TODAY],ok=sv&&sv.sig===cur;
+  $("#savebar").innerHTML=todays.length?`<div class="row"><div class="sp mute">${ok?"✓ Saved at "+sv.t+" · "+eaten+" kcal":sv?"Unsaved changes since "+sv.t:"Finished logging? Save today’s meals."}</div><button class="p" data-a="saveday"${ok?" disabled":""}>${sv?"Save changes":"Save today"}</button></div>`:"";
+  $("#remlist").innerHTML=S.rem.map((r,i)=>`<div class="item"><div class="sp"><b>${esc(r.label)}</b></div><input type="time" class="tm" value="${esc(r.t)}" data-i="${i}" aria-label="${esc(r.label)} reminder time"><a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Google Calendar</a></div>`).join("");
+  $("#goal").value=S.goal;
+}
+function search(){
+  const q=$("#q").value.trim().toLowerCase();
+  if(!q){$("#res").innerHTML="";return}
+  const r=foods().filter(f=>(f.name+" "+f.alias).toLowerCase().includes(q)).slice(0,12);
+  $("#res").innerHTML=r.length?r.map(f=>`<button data-a="add" data-id="${esc(f.id)}"><span>${esc(f.name)}<div class="mute">${esc(f.unit)}</div></span><b>${f.kcal}</b></button>`).join(""):'<p class="mute">No match. Add it under “Add your own food” below.</p>';
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,s=b.dataset.s;
+  const e=S.log.find(x=>String(x.id)===id);
+  if(a==="slot")slot=s;
+  else if(a==="add"){addItem(TODAY,slot,id,1);$("#q").value="";$("#res").innerHTML=""}
+  else if(a==="inc"&&e)e.qty=e.qty<1?1:e.qty+1;
+  else if(a==="dec"&&e){if(e.qty>1)e.qty-=1;else if(e.qty>.5)e.qty=.5;else S.log=S.log.filter(x=>x!==e)}
+  else if(a==="del")S.log=S.log.filter(x=>String(x.id)!==id);
+  else if(a==="usemeal"){const m=S.meals.find(x=>String(x.id)===id);if(m)m.items.forEach(i=>addItem(TODAY,slot,i.food,i.qty))}
+  else if(a==="delmeal")S.meals=S.meals.filter(x=>String(x.id)!==id);
+  else if(a==="savegrp"){const items=S.log.filter(x=>x.date===TODAY&&x.slot===s).map(x=>({food:x.food,qty:x.qty}));
+    if(!S.meals.some(m=>sig(m.items)===sig(items)))S.meals.push({id:Date.now(),name:mname(items),items})}
+  else if(a==="accept"){const sg=suggestions().find(x=>x.sig===s);if(sg){S.meals.push({id:Date.now(),name:mname(sg.items),items:sg.items});slot=sg.slot}}
+  else if(a==="dismiss")S.dismissed.push(s);
+  else if(a==="saveday"){const td=S.log.filter(x=>x.date===TODAY);S.saved[TODAY]={t:new Date().toLocaleTimeString("en-KE",{hour:"2-digit",minute:"2-digit"}),sig:sig(td.map(x=>({food:x.food,qty:x.qty+"@"+x.slot})))}}
+  save();render();
+});
+$("#q").addEventListener("input",search);
+$("#cadd").onclick=()=>{
+  const n=$("#cn").value.trim(),k=+$("#ck").value;
+  if(!n||!(k>=0)||$("#ck").value==="")return;
+  S.custom.push({id:"c"+Date.now(),name:n,unit:$("#cu").value.trim()||"1 serving",kcal:Math.round(k),alias:""});
+  $("#cn").value=$("#cu").value=$("#ck").value="";save();$("#q").value=n;search();
+};
+$("#gset").onclick=()=>{const g=+$("#goal").value;if(g>=800){S.goal=g;save();render()}};
+const pad=n=>String(n).padStart(2,"0");
+const stamp=(d,t)=>d.replaceAll("-","")+"T"+t.replace(":","")+"00";
+const plus15=t=>{const [m,n]=t.split(":").map(Number);const x=Math.min(m*60+n+15,1439);return pad(Math.floor(x/60))+":"+pad(x%60)};
+function gcal(r){return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Log your "+r.label.toLowerCase()+" in Afri-Cal")+"&dates="+stamp(TODAY,r.t)+"/"+stamp(TODAY,plus15(r.t))+"&details="+encodeURIComponent("Open Afri-Cal: "+location.href)+"&recur="+encodeURIComponent("RRULE:FREQ=DAILY")}
+document.addEventListener("change",ev=>{const el=ev.target;if(el.classList&&el.classList.contains("tm")&&el.value){S.rem[+el.dataset.i].t=el.value;save();render()}});
+$("#ics").onclick=()=>{try{
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Afri-Cal//EN"];
+  S.rem.forEach((r,i)=>{L.push("BEGIN:VEVENT","UID:africal-"+i+"@africal","DTSTAMP:"+stamp(TODAY,"00:00")+"Z","DTSTART:"+stamp(TODAY,r.t),"DTEND:"+stamp(TODAY,plus15(r.t)),"RRULE:FREQ=DAILY","SUMMARY:Log your "+r.label.toLowerCase()+" in Afri-Cal","DESCRIPTION:Open Afri-Cal: "+location.href,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Afri-Cal","END:VALARM","END:VEVENT")});
+  L.push("END:VCALENDAR");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="afri-cal-reminders.ics";a.click();
+}catch(e){alert("Downloads aren’t available here. Use the Google Calendar buttons instead.")}};
+render();
+</script>
+</body>
+</html>
