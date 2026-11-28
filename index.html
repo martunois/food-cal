@@ -54,6 +54,10 @@ details summary{cursor:pointer;font-weight:700}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .f2 .w{grid-column:1/-1}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
+button:disabled{opacity:.55;cursor:default}
+#savebar{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tm{width:120px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
 </style>
 </head>
 <body>
@@ -71,14 +75,14 @@ details summary{cursor:pointer;font-weight:700}
   <div class="res" id="res"></div>
 </section>
 
-<section><h2>Today</h2><div id="log"></div></section>
+<section><h2>Today</h2><div id="log"></div><div id="savebar"></div></section>
 
 <section><h2>Last 7 days</h2><div class="wk" id="wk"></div></section>
 
 <section>
   <h2>My meals</h2>
   <div id="meals"></div>
-  <p class="note">Save any meal from today’s log, or accept a suggestion when Afri-Cal notices you eat the same thing again and again.</p>
+  <p class="note">Save any meal from today’s log, or accept a suggestion when Afri-Cal notices you eat the same thing again and again.</p></section><section id="rem"><h2>Daily reminders</h2><div id="remlist"></div><div class="row" style="margin-top:12px"><button class="p" id="ics">Download all 3 (.ics)</button></div><p class="note">Afri-Cal can’t send email by itself. These add 3 repeating daily events to your calendar, each linking back here. In Google Calendar, set the event notification type to Email to get them in your inbox. Change a time here before adding it.</p>
 </section>
 
 <section>
@@ -153,7 +157,7 @@ juice|Fruit juice|1 glass|110|
 smokie|Smokie and kachumbari|1 smokie|230|`;
 const BASE=RAW.split("\n").map(l=>{const p=l.split("|");return{id:p[0],name:p[1],unit:p[2],kcal:+p[3],alias:p[4]||""}});
 const SLOTS=["Breakfast","Lunch","Dinner","Snack"];
-let S={goal:2000,log:[],meals:[],custom:[],dismissed:[]};
+let S={goal:2000,log:[],meals:[],custom:[],dismissed:[],saved:{},rem:[{label:"Breakfast",t:"08:00"},{label:"Lunch",t:"13:00"},{label:"Dinner",t:"20:00"}]};
 try{const r=localStorage.getItem("africal-v1");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem("africal-v1",JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -215,6 +219,10 @@ function render(){
   const mx=Math.max(S.goal,...tot.map(t=>t.v));
   $("#wk").innerHTML=tot.map(t=>`<div title="${t.v} kcal"><i class="${t.v>S.goal?"over":""}" style="height:${Math.round(t.v/mx*70)}px"></i>${t.l}</div>`).join("");
   $("#meals").innerHTML=S.meals.length?S.meals.map(m=>`<div class="item"><div class="sp">${esc(m.name)}<div class="mute">${m.items.reduce((a,i)=>a+kc(i),0)} kcal</div></div><button data-a="usemeal" data-id="${m.id}">Log</button><button class="x" data-a="delmeal" data-id="${m.id}" aria-label="Delete meal">✕</button></div>`).join(""):'<p class="mute">No saved meals yet.</p>';
+  const cur=sig(todays.map(e=>({food:e.food,qty:e.qty+"@"+e.slot})));
+  const sv=S.saved[TODAY],ok=sv&&sv.sig===cur;
+  $("#savebar").innerHTML=todays.length?`<div class="row"><div class="sp mute">${ok?"✓ Saved at "+sv.t+" · "+eaten+" kcal":sv?"Unsaved changes since "+sv.t:"Finished logging? Save today’s meals."}</div><button class="p" data-a="saveday"${ok?" disabled":""}>${sv?"Save changes":"Save today"}</button></div>`:"";
+  $("#remlist").innerHTML=S.rem.map((r,i)=>`<div class="item"><div class="sp"><b>${esc(r.label)}</b></div><input type="time" class="tm" value="${esc(r.t)}" data-i="${i}" aria-label="${esc(r.label)} reminder time"><a class="btn" href="${esc(gcal(r))}" target="_blank" rel="noopener">Google Calendar</a></div>`).join("");
   $("#goal").value=S.goal;
 }
 function search(){
@@ -238,6 +246,7 @@ document.addEventListener("click",ev=>{
     if(!S.meals.some(m=>sig(m.items)===sig(items)))S.meals.push({id:Date.now(),name:mname(items),items})}
   else if(a==="accept"){const sg=suggestions().find(x=>x.sig===s);if(sg){S.meals.push({id:Date.now(),name:mname(sg.items),items:sg.items});slot=sg.slot}}
   else if(a==="dismiss")S.dismissed.push(s);
+  else if(a==="saveday"){const td=S.log.filter(x=>x.date===TODAY);S.saved[TODAY]={t:new Date().toLocaleTimeString("en-KE",{hour:"2-digit",minute:"2-digit"}),sig:sig(td.map(x=>({food:x.food,qty:x.qty+"@"+x.slot})))}}
   save();render();
 });
 $("#q").addEventListener("input",search);
@@ -248,6 +257,17 @@ $("#cadd").onclick=()=>{
   $("#cn").value=$("#cu").value=$("#ck").value="";save();$("#q").value=n;search();
 };
 $("#gset").onclick=()=>{const g=+$("#goal").value;if(g>=800){S.goal=g;save();render()}};
+const pad=n=>String(n).padStart(2,"0");
+const stamp=(d,t)=>d.replaceAll("-","")+"T"+t.replace(":","")+"00";
+const plus15=t=>{const [m,n]=t.split(":").map(Number);const x=Math.min(m*60+n+15,1439);return pad(Math.floor(x/60))+":"+pad(x%60)};
+function gcal(r){return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Log your "+r.label.toLowerCase()+" in Afri-Cal")+"&dates="+stamp(TODAY,r.t)+"/"+stamp(TODAY,plus15(r.t))+"&details="+encodeURIComponent("Open Afri-Cal: "+location.href)+"&recur="+encodeURIComponent("RRULE:FREQ=DAILY")}
+document.addEventListener("change",ev=>{const el=ev.target;if(el.classList&&el.classList.contains("tm")&&el.value){S.rem[+el.dataset.i].t=el.value;save();render()}});
+$("#ics").onclick=()=>{try{
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Afri-Cal//EN"];
+  S.rem.forEach((r,i)=>{L.push("BEGIN:VEVENT","UID:africal-"+i+"@africal","DTSTAMP:"+stamp(TODAY,"00:00")+"Z","DTSTART:"+stamp(TODAY,r.t),"DTEND:"+stamp(TODAY,plus15(r.t)),"RRULE:FREQ=DAILY","SUMMARY:Log your "+r.label.toLowerCase()+" in Afri-Cal","DESCRIPTION:Open Afri-Cal: "+location.href,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Afri-Cal","END:VALARM","END:VEVENT")});
+  L.push("END:VCALENDAR");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="afri-cal-reminders.ics";a.click();
+}catch(e){alert("Downloads aren’t available here. Use the Google Calendar buttons instead.")}};
 render();
 </script>
 </body>
